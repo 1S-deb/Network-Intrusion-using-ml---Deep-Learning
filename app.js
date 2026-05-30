@@ -7,6 +7,7 @@ let {PythonShell} = require('python-shell')
 const express = require("express"); 
 var multer  =   require('multer');  
 const download = require('download');
+ const path=require("path");
 const fs = require('fs');
 const bodyParser = require("body-parser");
 const ejs = require("ejs");
@@ -29,8 +30,11 @@ app.use(session({
 }));
 app.use(passport.initialize());
 app.use(passport.session());
-mongoose.connect(process.env.DB_LINK, {useNewUrlParser: true});
-mongoose.set("useCreateIndex", true);
+require('dotenv').config();
+mongoose.connect(process.env.DB_LINK)
+  .then(() => console.log("MongoDB Connected"))
+  .catch(err => console.log("MongoDB Error:", err));
+
 
 const userSchema = new mongoose.Schema ({
   email: String,
@@ -51,10 +55,9 @@ passport.serializeUser(function(user,done)
 });
 passport.deserializeUser(function(id,done)
 {
-    User.findById(id,function(err,user)
-    {
-        done(err,user);
-    });
+    User.findById(id)
+    .then(user => done(null, user))
+    .catch(err => done(err, null));
 });
 
 passport.use(new GoogleStrategy({
@@ -63,10 +66,21 @@ passport.use(new GoogleStrategy({
   callbackURL: process.env.CALL_BACK_URL,
   userProfileUrl:   process.env.URL
 },
-function(accessToken, refreshToken, profile, cb) {
-  User.findOrCreate({ googleId: profile.id,username:profile.id}, function (err, user) {
-    return cb(err, user);
-  });
+async function(accessToken, refreshToken, profile, cb) {
+  try {
+    let user = await User.findOne({ googleId: profile.id });
+
+    if (!user) {
+      user = await User.create({
+        googleId: profile.id,
+        username: profile.displayName
+      });
+    }
+
+    return cb(null, user);
+    } catch (err) {
+    return cb(err, null);
+  }
 }
 ));
 submitted_csv_file="";
@@ -114,6 +128,7 @@ lstm_mul_acc="0.9590940929255195"
 
   res.render("secrets");
   let options={
+     pythonPath: path.join(__dirname, ".venv", "Scripts", "python.exe"),
     args:[]
   };
   console.log("entering!!");
@@ -219,6 +234,7 @@ app.post("/parameters",function(req,res)
   const submitted_dst_host_rerror_rate=req.body.dst_host_rerror_rate;
 
   let options={
+     pythonPath: path.join(__dirname, ".venv", "Scripts", "python.exe"),
     args:[submitted_protocol_type,submitted_service,submitted_flag,submitted_logged_in,submitted_count,submitted_srv_serror_rate,submitted_srv_rerror_rate,submitted_same_srv_rate,submitted_diff_srv_rate,submitted_dst_host_count,submitted_dst_host_srv_count,submitted_dst_host_same_srv_rate,submitted_dst_host_diff_srv_rate,submitted_dst_host_same_src_port_rate,submitted_dst_host_serror_rate,submitted_dst_host_rerror_rate]
   };
   console.log("entering!!");
@@ -287,22 +303,27 @@ app.post('/uploadjavatpoint',function(req,res){  
           if(err) {  
               return res.end("Error uploading file.")
           }  
-          res.end("File is uploaded successfully!"); 
+  
   console.log("hello");
   const submitted_model=req.body.selected_model;
   console.log(submitted_model);
   console.log(submitted_csv_file);
 
   let options={
+      pythonPath: path.join(__dirname, ".venv", "Scripts", "python.exe"),
     args:[submitted_model,submitted_csv_file]
   };
   PythonShell.run('nids_csv_updated.py',options, (err,response)=>{
-    if (err)
+    if (err){
     console.log(err);
+    return res.end("Prediction failed!");
+
+    }
     if(response){
       temp_final_ans=stringify(response[0]);
       final_ans=temp_final_ans.slice(2,-2);
       console.log("completed");
+      res.end("Prediction completed successfully!");
       }
   }) 
 })
@@ -443,6 +464,7 @@ app.post("/login", function(req, res){
     }
   });
 });
+
 
 let port = process.env.PORT;
 	if (port == null || port == "") {

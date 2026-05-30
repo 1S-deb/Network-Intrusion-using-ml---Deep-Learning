@@ -1,70 +1,86 @@
 <%-include('partials/header') %>
-
-
-
 <%-include('partials/loadhead') %>
+
 <body onload="myFunction()" style="margin:0;">
 
 <div id="loader"></div>
 
 <div style="display:none;" id="myDiv" class="animate-bottom">
-  <!-- complete body without including head -->
-  <div class="row">
-    <div class="container-fluid">
-      <div class="login-box">
-        <h1>CONVOLUTION NEURAL NETWORK BINARY-CLASS CLASSIFICATION TABLE</h1>
+
+  <div class="container-fluid model-page-wrapper">
+
+    <div class="row justify-content-center">
+
+      <div class="col-12 col-lg-10">
+
+        <div class="model-table-container text-center">
+          <h2 class="model-title">
+            CONVOLUTION NEURAL NETWORK BINARY-CLASS CLASSIFICATION TABLE
+          </h2>
         </div>
-        <table class="table table-striped" style="color: #fff;">
+
+        <div class="table-responsive model-table-box">
+          <table class="table table-striped model-table">
             <thead>
               <tr>
-                <th scope="col"> </th>
-                <th scope="col">PRECISION</th>
-                <th scope="col">RECALL</th>
-                <th scope="col">F-1 SCORE</th>
-                <th scope="col">SUPPORT</th>
+                <th> </th>
+                <th>PRECISION</th>
+                <th>RECALL</th>
+                <th>F1 SCORE</th>
+                <th>SUPPORT</th>
               </tr>
             </thead>
+
             <tbody>
               <tr>
-                <th scope="row">ATTACK</th>
+                <th>ATTACK</th>
                 <td>0.97</td>
                 <td>0.96</td>
                 <td>0.96</td>
                 <td>12198</td>
               </tr>
+
               <tr>
-                <th scope="row">NORMAL</th>
+                <th>NORMAL</th>
                 <td>0.94</td>
                 <td>0.96</td>
                 <td>0.95</td>
                 <td>9217</td>
               </tr>
+
               <tr>
-                <th scope="row">ACCURACY</th>
-                <td>
-                </td>
-                <td></td>
+                <th>ACCURACY</th>
+                <td>-</td>
+                <td>-</td>
                 <td>0.96</td>
                 <td>21415</td>
               </tr>
+
               <tr>
-                <th scope="row">MACRO AVERAGE</th>
+                <th>MACRO AVG</th>
                 <td>0.96</td>
                 <td>0.96</td>
                 <td>0.96</td>
                 <td>21415</td>
               </tr>
+
               <tr>
-                <th scope="row">WEIGHTED AVERAGE</th>
+                <th>WEIGHTED AVG</th>
                 <td>0.96</td>
                 <td>0.96</td>
                 <td>0.96</td>
                 <td>21415</td>
               </tr>
             </tbody>
+
           </table>
+        </div>
+
+      </div>
     </div>
-</div>
+
+  </div>
+
 <%-include('partials/footer') %>
 </div>
 
@@ -74,4 +90,6 @@ var myVar;
 function myFunction() {
   myVar = setTimeout(showPage, 200);
 }
+</script>
+
 <%-include('partials/loadfoot') %>
